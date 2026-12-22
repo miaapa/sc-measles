@@ -44,6 +44,8 @@ Despite this research, no study has weighed the cases prevented by quarantine ag
 
 To investigate the effects of quarantine and isolation on transmission, as well as unobserved outcomes had alternative, less invasive interventions been implemented, we developed a deterministic compartmental susceptible-exposed-infectious-recovered (SEIR) model. The alternatives were quarantine only at schools with low vaccination coverage, and a shorter 14-day quarantine with symptom-based release. We parameterized the model with CDC estimates and SC DPH outbreak and school vaccination data. To explore transmission between schools, and the hypothetical implementation of a targeted response for select schools, we simulated these interventions over a metapopulation model.
 
+We asked two questions: how many infections did quarantine prevent compared with isolation alone, and could less disruptive interventions be just as effective in preventing cases while minimizing lost school days? We hypothesized that quarantine prevented a large share of cases compared with isolation alone, and that targeted, less disruptive interventions would result in only minimally more cases in return for fewer school days lost.
+
 # Methods
 
 ## Data sources
@@ -91,17 +93,7 @@ We seeded one infectious student at each of the two schools where the outbreak w
 
 ## Intervention scenarios
 
-The five scenarios differ only in which parameters are switched on (Table 2). The status quo reflects DPH policy; because 21 days covers most of the incubation period, we assumed that infected quarantined students stay home until symptoms appear. The targeted scenario applies quarantine only at the 43 schools below 90% coverage, which hold 69% of susceptible students; this cutoff falls just below the herd-immunity threshold for $R_0 = 15$ ($1 - 1/R_0 \approx 93\%$). In the 14-day scenario, quarantined students without symptoms on day 14 return to school, so infected students who are still latent (about 25%) move from $Q_1$ back to $E$ (Supplementary Methods S2).
-
-**Table 2. Intervention scenarios**
-
-| Scenario | Isolation ($\phi$) | Quarantine ($q$) | Quarantine length |
-|---|---|---|---|
-| No intervention | 0 | 0 | -- |
-| Isolation only | 1/day | 0 | -- |
-| Status quo | 1/day | 0.5 at all schools | 21 days |
-| Targeted quarantine | 1/day | 0.5 at schools < 90% coverage | 21 days |
-| 14-day symptom-based quarantine | 1/day | 0.5 at all schools | 14 days; symptom-free students return |
+The five scenarios differ only in which parameters are switched on: no intervention ($\phi = 0$, $q = 0$), isolation only ($\phi$ = 1/day, $q = 0$), and three quarantine scenarios ($\phi$ = 1/day, $q = 0.5$) that differ in where quarantine applies and how long it lasts. The status quo reflects DPH policy; because 21 days covers most of the incubation period, we assumed that infected quarantined students stay home until symptoms appear. The targeted scenario applies quarantine only at the 43 schools below 90% coverage, which hold 69% of susceptible students; this cutoff falls just below the herd-immunity threshold for $R_0 = 15$ ($1 - 1/R_0 \approx 93\%$). In the 14-day scenario, quarantined students without symptoms on day 14 return to school, so infected students who are still latent (about 25%) move from $Q_1$ back to $E$ (Supplementary Methods S2).
 
 ## Outcomes
 
@@ -120,8 +112,8 @@ We varied $g$ (1, 0.95, 0.9 and 0.8) for all five scenarios. For the status-quo 
 
 ## Outbreak dynamics
 
-Without intervention, the model produced 4,465 infections across 82 of the 93 schools (Table 3; Figure 4), with a starting reproduction number of 10.7, compared with 6.4 with isolation and 3.2 with isolation plus quarantine. In every scenario the epidemic unfolded in two waves (Figure 5). The first was almost entirely at Global Academy, a seed school with 21% coverage, where 95--100% of the roughly 480 susceptible students were infected in every scenario. This local saturation causes the early plateau in cumulative cases. The second wave arose from schools infected through between-school contact: first Westgate Christian School (47% coverage), then, from day 43, a cluster of schools around Boiling Springs with 74--78% coverage, which under isolation only drove a second, larger peak around day 125. Quarantine mainly suppressed this second wave; under the status quo, Global Academy and Westgate Christian accounted for 88% of cases.
-  Isolation alone reduced cases from 4,465 to 2,789 (38%). Adding quarantine prevented a further 2,118 cases (76%), leaving 671, and contained the outbreak to 17 schools rather than 65 (Table 3). Quarantine cost 18,004 additional school days (26,892 vs. 8,888), or 8.5 per case prevented. Under the status quo, 74% of school days were lost by uninfected classmates.
+Without intervention, the model produced 4,465 infections across 82 of the 93 schools (Table 2; Figure 4), with a starting reproduction number of 10.7, compared with 6.4 with isolation and 3.2 with isolation plus quarantine. In every scenario the epidemic unfolded in two waves (Figure 5). The first was almost entirely at Global Academy, a seed school with 21% coverage, where 95--100% of the roughly 480 susceptible students were infected in every scenario. This local saturation causes the early plateau in cumulative cases. The second wave arose from schools infected through between-school contact: first Westgate Christian School (47% coverage), then, from day 43, a cluster of schools around Boiling Springs with 74--78% coverage, which under isolation only drove a second, larger peak around day 125. Quarantine mainly suppressed this second wave; under the status quo, Global Academy and Westgate Christian accounted for 88% of cases.
+  Isolation alone reduced cases from 4,465 to 2,789 (38%). Adding quarantine prevented a further 2,118 cases (76%), leaving 671, and contained the outbreak to 17 schools rather than 65 (Table 2). Quarantine cost 18,004 additional school days (26,892 vs. 8,888), or 8.5 per case prevented. Under the status quo, 74% of school days were lost by uninfected classmates.
   Targeted quarantine produced nearly the same outcome as the status quo: 13 more cases and 246 fewer school days lost. The 14-day quarantine did worse on both: 229 more cases and 2,184 more school days lost. About a quarter of infected quarantined students (108) were still latent on day 14. They returned to school and seeded transmission in 36 schools instead of 17, and the added cases led to more quarantines of uninfected classmates. The 14-day outbreak was also still growing at day 300 (Figure 4), so its disadvantage would likely increase over a longer period.
 
 ## Comparison with the observed outbreak
@@ -130,9 +122,9 @@ The status quo's 671 cases are close to the 639 school-aged cases DPH reported, 
 
 ## Sensitivity analyses
 
-The spread of measles between schools depended strongly on $g$, but our conclusions did not (Table 4). When there was no contact between schools ($g$ = 1), the outbreak stayed within the two seed schools. For values of $g$ between 0.8 and 0.95, quarantine prevented 76% of cases at a cost of 8.4--8.6 school days per case prevented, targeted quarantine resulted in at most 25 more cases and 148--355 fewer school days lost than the status quo, and the 14-day quarantine still resulted in more cases and more school days lost. At $g$ = 0.8, the status quo reached 33 schools, the same number as the observed outbreak, with little change in the number of cases (691). Across the latent-period assumptions, 11--32% of infected quarantined students were released on day 14 (Table S1). The 14-day quarantine resulted in more cases than the status quo in every setting, and more school days lost in all but one (a nearly fixed 10-day latent period).
+The spread of measles between schools depended strongly on $g$, but our conclusions did not (Table S2). When there was no contact between schools ($g$ = 1), the outbreak stayed within the two seed schools. For values of $g$ between 0.8 and 0.95, quarantine prevented 76% of cases at a cost of 8.4--8.6 school days per case prevented, targeted quarantine resulted in at most 25 more cases and 148--355 fewer school days lost than the status quo, and the 14-day quarantine still resulted in more cases and more school days lost. At $g$ = 0.8, the status quo reached 33 schools, the same number as the observed outbreak, with little change in the number of cases (691). Across the latent-period assumptions, 11--32% of infected quarantined students were released on day 14 (Table S1). The 14-day quarantine resulted in more cases than the status quo in every setting, and more school days lost in all but one (a nearly fixed 10-day latent period).
 
-**Table 3. Outcomes by scenario ($g$ = 0.9, 300 days)**
+**Table 2. Outcomes by scenario ($g$ = 0.9, 300 days)**
 
 | Scenario | R at start | Cases | Cases already in quarantine | Schools with $\geq$ 1 case (of 28 DPH-exposed) | School days lost: total (infected / uninfected students) |
 |---|---|---|---|---|---|
@@ -144,18 +136,9 @@ The spread of measles between schools depended strongly on $g$, but our conclusi
 
 <R at start is not defined for the 14-day scenario, because release depends on how long students have been in quarantine. School days are not counted under no intervention, because no one is isolated or quarantined.>
 
-**Table 4. Sensitivity to the share of contacts within a student's own school ($g$)**
-
-| $g$ | Status quo: schools with $\geq$ 1 case (DPH-exposed) | Cases prevented by quarantine vs. isolation only | School days per case prevented | Targeted vs. status quo: cases / school days | 14-day vs. status quo: cases / school days |
-|---|---|---|---|---|---|
-| 1 (no contact between schools) | 2 (2) | 105 (18%) | 163 | 0 / 0 | +20 / $-$2,565 |
-| 0.95 | 14 (8) | 2,039 (76%) | 8.6 | +7 / $-$148 | +187 / +934 |
-| **0.9 (main)** | **17 (9)** | **2,118 (76%)** | **8.5** | **+13 / $-$246** | **+229 / +2,184** |
-| 0.8 | 33 (15) | 2,193 (76%) | 8.4 | +25 / $-$355 | +251 / +2,998 |
-
 # Discussion
 
-We simulated different non-pharmaceutical interventions on a network of schools in Spartanburg County, South Carolina, to assess their impacts on cases, number of schools with at least one case, and school days lost to quarantine and isolation. According to our model, quarantine on top of isolation (status quo) prevented 2,118 cases (76%) compared with isolation alone. Targeted quarantine led to 246 fewer school days lost than the status quo, but resulted in 13 more cases, while the 14-day quarantine resulted in more cases and more school days lost.
+We simulated different non-pharmaceutical interventions on a network of schools in Spartanburg County, South Carolina, to assess their impacts on cases, number of schools with at least one case, and school days lost to quarantine and isolation. According to our model, quarantine on top of isolation (status quo) prevented 2,118 cases (76%) compared with isolation alone. Targeted quarantine led to 246 fewer school days lost than the status quo, but resulted in 13 more cases, while the 14-day quarantine resulted in more cases and more school days lost. These results support our first hypothesis and partly support our second: targeted quarantine traded a small number of additional cases for fewer school days lost, but the 14-day quarantine did not.
 
 The 14-day quarantine likely caused more cases because the distribution of the latent period sends about a quarter of infected quarantined students (108 students) back to school while they are infected but still asymptomatic, who will then transmit for 4 days during the prodromal period. While we used a single exponential waiting time to model the latent period, other models, such as the CDC Measles Outbreak Simulator, have used a two-stage (Erlang) distribution [11]. As a sensitivity analysis, we implemented this parameterization into the 14-day quarantine model, theorizing it would result in fewer cases from this intervention. This change reduced cases only slightly (877 vs. 900), and the 14-day quarantine still produced more cases and more school days lost than the status quo. Future work could explore what is considered an "acceptable" burden of cases or an optimal ratio of cases to school days lost.
 
@@ -169,7 +152,7 @@ The gravity method was used to simulate connectedness between schools, which ass
 
 Another major limitation of this study is that post-exposure prophylaxis with MMR vaccine was not explored as an intervention. SC DPH deployed mobile vaccination units in the outbreak area, although these had administered only 76 MMR doses by March 2026 [22]. Other states have used vaccination to shorten exclusion from school: Texas guidance allows exposed students who receive a dose of MMR within 72 hours to return to school immediately [23]. Chen et al. argue that quarantine is best used to buy time for vaccination [8]. Adding post-exposure vaccination to our model could demonstrate its effects in addition to NPIs in the context of the Spartanburg County outbreak.
 
-In conclusion, the 21-day quarantine prevented most of the cases that isolation alone would have missed, at a cost of about 8.5 school days per case prevented. Targeting quarantine to low-coverage schools achieved similar control with slightly fewer school days lost, while shortening quarantine to 14 days increased both cases and school days lost.
+In conclusion, the 21-day quarantine prevented most of the cases that isolation alone would have missed, at a cost of about 8.5 school days per case prevented. Targeting quarantine to low-coverage schools achieved similar control with slightly fewer school days lost, while shortening quarantine to 14 days increased both cases and school days lost. Because even the best-performing strategy cost tens of thousands of school days, preventing outbreaks by ensuring herd-immunity MMR coverage is crucial and should be prioritized by public health officials. When an outbreak does occur and transmission is concentrated in a few low-coverage schools, targeting quarantine to those schools may reduce disruption without substantially increasing cases.
 
 # References
 
@@ -282,3 +265,14 @@ where $D_k = (1 - q_k)\left[1/\theta + 1/(\phi + \gamma)\right]$ is the expected
 | 2 stages | 12 | 32% | 666 / 27,346 | 952 / 32,498 |
 | 10 stages (nearly fixed) | 10 | 11% | 669 / 26,820 | 739 / 23,485 |
 | 10 stages (nearly fixed) | 12 | 27% | 665 / 27,303 | 885 / 30,527 |
+
+## S5. Sensitivity to connectedness between schools
+
+**Table S2. Sensitivity to the share of contacts within a student's own school ($g$)**
+
+| $g$ | Status quo: schools with $\geq$ 1 case (DPH-exposed) | Cases prevented by quarantine vs. isolation only | School days per case prevented | Targeted vs. status quo: cases / school days | 14-day vs. status quo: cases / school days |
+|---|---|---|---|---|---|
+| 1 (no contact between schools) | 2 (2) | 105 (18%) | 163 | 0 / 0 | +20 / $-$2,565 |
+| 0.95 | 14 (8) | 2,039 (76%) | 8.6 | +7 / $-$148 | +187 / +934 |
+| **0.9 (main)** | **17 (9)** | **2,118 (76%)** | **8.5** | **+13 / $-$246** | **+229 / +2,184** |
+| 0.8 | 33 (15) | 2,193 (76%) | 8.4 | +25 / $-$355 | +251 / +2,998 |
