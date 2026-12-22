@@ -50,7 +50,7 @@ We asked two questions: how many infections did quarantine prevent compared with
 
 ## Data sources
 
-We built the model population from the SCDPH 45-Day Report of Schools with Required Immunization Certification for the 2025-26 school year [24], which lists 93 schools in Spartanburg County with 57,241 students. For each school we used enrollment and the percentage of students with all required immunizations as a proxy for MMR coverage (range 21--96%, median 91%), leaving about 6,400 susceptible students. We located schools using the NCES Common Core of Data and the US Census geocoder [25,26]. We described the observed outbreak using DPH press releases (Figure 1) [3], and took the two outbreak-specific parameters, $q$ and $k$, from DPH data reported to the South Carolina Senate as of March 2, 2026 [7].
+We built the model population from the SCDPH 45-Day Report of Schools with Required Immunization Certification for the 2025-26 school year [24], which lists 93 schools in Spartanburg County with 57,241 students. For each school we used enrollment and the percentage of students with all required immunizations as a proxy for MMR coverage, leaving about 6,400 susceptible students. We located schools using the NCES Common Core of Data and the US Census geocoder [25,26]. We described the observed outbreak using DPH press releases (Figure 1) [3], and took the two outbreak-specific parameters, $q$ and $k$, from DPH data reported to the South Carolina Senate as of March 2, 2026 [7].
 
 ## Model structure
 
@@ -199,7 +199,7 @@ knitr::include_graphics("figures/fig_cases_quarantine.png")
 knitr::include_graphics("figures/fig_model_diagram.png")
 ```
 
-```{r fig3, fig.cap = "Figure 3. Gravity network of the 93 Spartanburg County schools: each school's three strongest links, enrollment, share unvaccinated and DPH-reported exposures."}
+```{r fig3, fig.cap = "Figure 3. Gravity network of the 93 Spartanburg County schools; each school's three strongest links, enrollment, share unvaccinated and DPH-reported exposures."}
 knitr::include_graphics("figures/fig_gravity_network.png")
 ```
 
@@ -235,13 +235,13 @@ $$
 
 ## S2. Release in the 14-day quarantine
 
-The students released on day $t$ are those who entered quarantine on day $t - D_q$ and are still latent:
+Students released on day $t$ are those infected students who entered quarantine 14 days earlier and are still latent:
 
 $$
-r_i(t) = P(\text{latent} > D_q) \cdot q_i \, \lambda_i(t - D_q) \, S_i(t - D_q), \qquad t \geq D_q, \; D_q = 14.
+r_i(t) = P(\text{latent} > 14) \cdot q_i \, \lambda_i(t - 14) \, S_i(t - 14), \qquad t \geq 14.
 $$
 
-With an exponential latent period, $P(\text{latent} > D_q) = e^{-\sigma D_q} = e^{-1.4} \approx 25\%$. In the latent-period sensitivity analysis, $E$ and $Q_1$ are split into $n$ sequential stages, each left at rate $n\sigma$, so that the mean stays $1/\sigma$. The share still latent on day $D_q$ is then the probability that fewer than $n$ stages are completed, which is Poisson with mean $n \sigma D_q$. We implemented the lag with odin2's delay function.
+With an exponential latent period (mean 10 days), $P(\text{latent} > 14) = e^{-1.4} \approx 25\%$. Other latent-period shapes give 11-32% (Table S1).
 
 ## S3. Effective reproduction number at the start of the outbreak
 
