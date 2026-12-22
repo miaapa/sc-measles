@@ -1,0 +1,284 @@
+---
+title: "The impact of quarantine on South Carolina's 2025-2026 measles outbreak and potential alternative intervention strategies to minimize lost school days"
+author: "Mia Patzakis"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output:
+  pdf_document:
+    number_sections: false
+  word_document: default
+fontsize: 11pt
+geometry: margin=1in
+header-includes:
+  - \usepackage{caption}
+  - \captionsetup[figure]{labelformat=empty}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      out.width = "100%", fig.align = "center")
+```
+
+# Abstract
+
+**Background.** From October 2025 to April 2026, Upstate South Carolina experienced the largest measles outbreak in the United States since 1991, with 997 cases, most of them unvaccinated and 64% school-aged children. The South Carolina Department of Public Health responded with isolation of cases and a 21-day quarantine for exposed unvaccinated individuals, which kept hundreds of children out of school for weeks.
+
+**Methods.** We developed a deterministic metapopulation SEIR model of the 93 schools in Spartanburg County, connected through a gravity model and parameterized with school vaccination coverage, CDC estimates and SC DPH outbreak data. We compared five scenarios: no intervention, isolation only, isolation and 21-day quarantine (status quo), quarantine only at schools below 90% vaccination coverage (targeted quarantine), and a 14-day quarantine with symptom-based release. Outcomes were cases, schools with at least one case, and school days lost to quarantine and isolation.
+
+**Results.** We found that implementing quarantine and isolation in tandem prevented 2,118 cases (76%) compared with isolation alone, at a cost of about 8.5 school days per case prevented. Targeted quarantine performed nearly the same as the status quo, with 13 more cases and 246 fewer school days lost. The 14-day quarantine performed worse than the status quo in both cases and school days lost (229 more cases and 2,184 more school days), because about a quarter of infected quarantined students were still latent on day 14 and returned to school. These results held when 5-20% of contacts were with other schools, and the 14-day quarantine resulted in more cases under every latent-period assumption.
+
+**Conclusions.** Quarantine on top of isolation prevented most cases. Targeting quarantine to low-coverage schools achieved similar control with slightly fewer school days lost, while shortening quarantine to 14 days increased both cases and school days lost.
+
+# Introduction
+
+The United States has experienced a major resurgence of measles amidst a nationwide decline in childhood measles-mumps-rubella (MMR) vaccination coverage [1], stripping the country of its official measles elimination status in November 2026 [2]. The most prominent of these outbreaks occurred in Upstate South Carolina from October 2025 to April 2026 [3]. Concentrated in the cities of Spartanburg and Inman, the outbreak infected 997 people, most of whom were unvaccinated, and reached a total of 33 schools [3]. It was the largest reported measles outbreak in the United States since 1991 [4], and nearly two-thirds of cases (64%) were school-aged children aged 5--17 [3].
+
+Public health officials detailed the official response to this outbreak in a series of press releases and media reports published online [3]. Interventions consisted of isolation for confirmed cases until four days after the onset of rash and a 21-day quarantine for exposed unvaccinated individuals [5,6]. Overall, 2,219 people were quarantined, 496 of whom ended up infected [7].
+
+While necessary for curbing transmission, non-pharmaceutical interventions (NPIs) such as those enacted during the Spartanburg County outbreak can be very disruptive for communities. In this instance, hundreds of quarantined children missed several weeks of school, losing time to learn and socializing and potentially causing stress for families overseeing childcare [6,7]. Most of those quarantined (1,723 of 2,219) were never infected, and 41% of schools with exposures went through two or three rounds of quarantine [8]. School absences are associated with lower academic achievement [9], and quarantine itself is associated with psychological distress [10].
+
+Previous epidemiological research has explored various response strategies for measles outbreaks. The Centers for Disease Control and Prevention (CDC) runs a measles outbreak simulator that compares outbreak sizes with and without vaccination, isolation and quarantine in a single community [11]. In Belgian primary schools and daycares, Kremer et al. found that shortening quarantine from 21 to 18 days only moderately increased transmission risk [12]. Other work has shown that local clustering of unvaccinated children drives outbreak risk that county-level coverage data hide [13]. 
+
+Several studies have explored the dynamics of the Spartanburg County outbreak. Researchers at Cornell University used a gravity model to estimate school-level measles reproduction numbers across the United States [15], identified a corridor of under-vaccinated schools in Spartanburg County that sustained transmission [16], and found that schools quarantined repeatedly had lower MMR coverage than schools without exposures [8]. The CDC used nowcasting to estimate real-time transmission trends during the outbreak [17]. An agent-based model estimated the effect of contact tracing and quarantine during the response [18].
+
+Despite this research, no study has weighed the cases prevented by quarantine against the school days it cost, or explored whether less disruptive alternatives could have controlled the Spartanburg County outbreak equally well.
+
+To investigate the effects of quarantine and isolation on transmission, as well as unobserved outcomes had alternative, less invasive interventions been implemented, we developed a deterministic compartmental susceptible-exposed-infectious-recovered (SEIR) model. The alternatives were quarantine only at schools with low vaccination coverage, and a shorter 14-day quarantine with symptom-based release. We parameterized the model with CDC estimates and SC DPH outbreak and school vaccination data. To explore transmission between schools, and the hypothetical implementation of a targeted response for select schools, we simulated these interventions over a metapopulation model.
+
+# Methods
+
+## Data sources
+
+We built the model population from the SCDPH 45-Day Report of Schools with Required Immunization Certification for the 2025-26 school year [24], which lists 93 schools in Spartanburg County with 57,241 students. For each school we used enrollment and the percentage of students with all required immunizations as a proxy for MMR coverage (range 21--96%, median 91%), leaving about 6,400 susceptible students. We located schools using the NCES Common Core of Data and the US Census geocoder [25,26]. We described the observed outbreak using DPH press releases (Figure 1) [3], and took the two outbreak-specific parameters, $q$ and $k$, from DPH data reported to the South Carolina Senate as of March 2, 2026 [7].
+
+## Model structure
+
+We developed a deterministic metapopulation model in which each of the 93 schools is a patch (Figure 2), so that differences between scenarios reflect policy rather than chance. The population is closed and consists only of enrolled students. Within each school, susceptible students ($S$) become infected and enter a latent stage ($E$), then become infectious in two stages: a prodromal stage before the rash ($I_1$) and a rash stage ($I_2$). We split the infectious period because measles is transmissible for about four days before the rash appears, while isolation begins only once the rash appears [27]. Recovered students ($R$) are immune, and vaccinated students start in $R$. Waiting times are exponentially distributed.
+
+Two interventions modify this model. With isolation, students with a rash are isolated ($I_s$) at rate $\phi$ and stop transmitting. With quarantine, a fraction $q$ of new infections occurs in students already quarantined after exposure to a known case; these students pass through the latent ($Q_1$) and prodromal ($Q_2$) stages at home and never transmit at school. The full system of equations is given in Supplementary Methods S1.
+
+## Transmission between schools
+
+The force of infection on students in school $i$ is
+
+$$
+\lambda_i = \beta \left[ g \cdot \text{prev}_i + (1 - g) \sum_{j \neq i} w_{ij} \cdot \text{prev}_j \right], \qquad \text{where } \text{prev}_j = \frac{I_{1j} + I_{2j}}{N_j}.
+$$
+
+The transmission rate $\beta$ is the same in every school. A share $g$ of each student's contacts is within their own school; the remaining $1 - g$ is distributed across other schools with weights $w_{ij}$ that sum to one, estimated with a gravity model [14]:
+
+$$
+w_{ij} = \frac{N_j / d_{ij}^2}{\sum_{m \neq i} N_m / d_{im}^2},
+$$
+
+where $d_{ij}$ is the straight-line distance between schools in kilometers (minimum 1 km). Because no data exist on mixing between schools, we assumed $g = 0.9$ and tested values from 0.8 to 1.
+
+We seeded one infectious student at each of the two schools where the outbreak was first identified, Global Academy of South Carolina and Fairforest Elementary [28], and simulated 300 days. We did not calibrate the model; parameters are from literature and DPH reports (Table 1).
+
+**Table 1. Model parameters**
+
+| Parameter | Description | Value | Source |
+|---|---|---|---|
+| $R_0$ | Basic reproduction number | 15 | CDC [27] (range 12--18 [29]) |
+| $\beta$ | Transmission rate | $R_0 / (1/\theta + 1/\gamma) \approx 1.9$/day | Derived |
+| $1/\sigma$ | Mean latent period | 10 days (12 in sensitivity) | CDC [27]; Lessler et al. [30] |
+| $1/\theta$ | Mean infectious period before rash | 4 days | CDC [27] |
+| $1/\gamma$ | Mean infectious period after rash | 4 days | CDC [27] |
+| $1/\phi$ | Mean time from rash to isolation | 1 day | Assumption |
+| $q$ | Share of new infections already in quarantine | 0.5 (496/989 cases) | SC DPH, Mar 2, 2026 [7] |
+| $k$ | Uninfected students quarantined per case found outside quarantine | 3.5 (1,723/493) | SC DPH, Mar 2, 2026 [7] |
+| $D_q$ | Quarantine length | 21 days (14 in one scenario) | SC DPH policy [5,6] |
+| $g$ | Share of contacts within own school | 0.9 (0.8--1 in sensitivity) | Assumption |
+
+## Intervention scenarios
+
+The five scenarios differ only in which parameters are switched on (Table 2). The status quo reflects DPH policy; because 21 days covers most of the incubation period, we assumed that infected quarantined students stay home until symptoms appear. The targeted scenario applies quarantine only at the 43 schools below 90% coverage, which hold 69% of susceptible students; this cutoff falls just below the herd-immunity threshold for $R_0 = 15$ ($1 - 1/R_0 \approx 93\%$). In the 14-day scenario, quarantined students without symptoms on day 14 return to school, so infected students who are still latent (about 25%) move from $Q_1$ back to $E$ (Supplementary Methods S2).
+
+**Table 2. Intervention scenarios**
+
+| Scenario | Isolation ($\phi$) | Quarantine ($q$) | Quarantine length |
+|---|---|---|---|
+| No intervention | 0 | 0 | -- |
+| Isolation only | 1/day | 0 | -- |
+| Status quo | 1/day | 0.5 at all schools | 21 days |
+| Targeted quarantine | 1/day | 0.5 at schools < 90% coverage | 21 days |
+| 14-day symptom-based quarantine | 1/day | 0.5 at all schools | 14 days; symptom-free students return |
+
+## Outcomes
+
+For each scenario we recorded total infections; the number of schools with at least one infection, and how many of these were among the 28 modeled schools where DPH reported an exposure; and school days lost. School days lost includes the days infected students spend in quarantine or isolation, plus the days lost by uninfected classmates who are quarantined. For each case found outside quarantine, $k$ uninfected students are quarantined for $D_q$ days.
+
+$$
+\text{School days lost} = \sum_i \left[ \int \left( Q_{1i} + Q_{2i} + I_{s,i} \right) dt \; + \; \mathbf{1}(q_i > 0) \cdot D_q \cdot k \cdot \int \phi I_{2i} \, dt \right]
+$$
+Cases prevented and school days lost by quarantine are the difference between each intervention scenario and the status quo. We also calculated the effective reproduction number at the start of the outbreak (Supplementary Methods S3).
+
+## Sensitivity analyses
+
+We varied $g$ (1, 0.95, 0.9 and 0.8) for all five scenarios. For the status-quo and 14-day scenarios, we also varied the latent period's mean (10 or 12 days; Lessler et al. report a median incubation period of 12.5 days [30]) and shape (exponential, or Erlang with 2 stages as in the CDC Measles Outbreak Simulator [11], or 10 stages, which is nearly fixed). We implemented the model in R 4.5.2 with odin2 and dust2; code and data are available at https://github.com/miaapa/sc-measles.
+
+# Results
+
+## Outbreak dynamics
+
+Without intervention, the model produced 4,465 infections across 82 of the 93 schools (Table 3; Figure 4), with a starting reproduction number of 10.7, compared with 6.4 with isolation and 3.2 with isolation plus quarantine. In every scenario the epidemic unfolded in two waves (Figure 5). The first was almost entirely at Global Academy, a seed school with 21% coverage, where 95--100% of the roughly 480 susceptible students were infected in every scenario. This local saturation causes the early plateau in cumulative cases. The second wave arose from schools infected through between-school contact: first Westgate Christian School (47% coverage), then, from day 43, a cluster of schools around Boiling Springs with 74--78% coverage, which under isolation only drove a second, larger peak around day 125. Quarantine mainly suppressed this second wave; under the status quo, Global Academy and Westgate Christian accounted for 88% of cases.
+  Isolation alone reduced cases from 4,465 to 2,789 (38%). Adding quarantine prevented a further 2,118 cases (76%), leaving 671, and contained the outbreak to 17 schools rather than 65 (Table 3). Quarantine cost 18,004 additional school days (26,892 vs. 8,888), or 8.5 per case prevented. Under the status quo, 74% of school days were lost by uninfected classmates.
+  Targeted quarantine produced nearly the same outcome as the status quo: 13 more cases and 246 fewer school days lost. The 14-day quarantine did worse on both: 229 more cases and 2,184 more school days lost. About a quarter of infected quarantined students (108) were still latent on day 14. They returned to school and seeded transmission in 36 schools instead of 17, and the added cases led to more quarantines of uninfected classmates. The 14-day outbreak was also still growing at day 300 (Figure 4), so its disadvantage would likely increase over a longer period.
+
+## Comparison with the observed outbreak
+
+The status quo's 671 cases are close to the 639 school-aged cases DPH reported, but because two schools produced most of them, the match does not validate the model. The status quo reached 9 of the 28 modeled schools where DPH reported exposures, compared with 27 under isolation only, suggesting that modeled quarantine contained spread between schools more effectively than it did in practice.
+
+## Sensitivity analyses
+
+The spread of measles between schools depended strongly on $g$, but our conclusions did not (Table 4). When there was no contact between schools ($g$ = 1), the outbreak stayed within the two seed schools. For values of $g$ between 0.8 and 0.95, quarantine prevented 76% of cases at a cost of 8.4--8.6 school days per case prevented, targeted quarantine resulted in at most 25 more cases and 148--355 fewer school days lost than the status quo, and the 14-day quarantine still resulted in more cases and more school days lost. At $g$ = 0.8, the status quo reached 33 schools, the same number as the observed outbreak, with little change in the number of cases (691). Across the latent-period assumptions, 11--32% of infected quarantined students were released on day 14 (Table S1). The 14-day quarantine resulted in more cases than the status quo in every setting, and more school days lost in all but one (a nearly fixed 10-day latent period).
+
+**Table 3. Outcomes by scenario ($g$ = 0.9, 300 days)**
+
+| Scenario | R at start | Cases | Cases already in quarantine | Schools with $\geq$ 1 case (of 28 DPH-exposed) | School days lost: total (infected / uninfected students) |
+|---|---|---|---|---|---|
+| No intervention | 10.7 | 4,465 | 0 | 82 (28) | 0 |
+| Isolation only | 6.4 | 2,789 | 0 | 65 (27) | 8,888 (8,888 / 0) |
+| Status quo: isolation + 21-day quarantine | 3.2 | 671 | 335 | 17 (9) | 26,892 (7,101 / 19,791) |
+| Targeted quarantine (< 90% coverage) | 3.2 | 684 | 332 | 23 (12) | 26,646 (7,085 / 19,562) |
+| 14-day symptom-based quarantine | -- | 900 | 450 | 36 (18) | 29,076 (7,736 / 21,340) |
+
+<R at start is not defined for the 14-day scenario, because release depends on how long students have been in quarantine. School days are not counted under no intervention, because no one is isolated or quarantined.>
+
+**Table 4. Sensitivity to the share of contacts within a student's own school ($g$)**
+
+| $g$ | Status quo: schools with $\geq$ 1 case (DPH-exposed) | Cases prevented by quarantine vs. isolation only | School days per case prevented | Targeted vs. status quo: cases / school days | 14-day vs. status quo: cases / school days |
+|---|---|---|---|---|---|
+| 1 (no contact between schools) | 2 (2) | 105 (18%) | 163 | 0 / 0 | +20 / $-$2,565 |
+| 0.95 | 14 (8) | 2,039 (76%) | 8.6 | +7 / $-$148 | +187 / +934 |
+| **0.9 (main)** | **17 (9)** | **2,118 (76%)** | **8.5** | **+13 / $-$246** | **+229 / +2,184** |
+| 0.8 | 33 (15) | 2,193 (76%) | 8.4 | +25 / $-$355 | +251 / +2,998 |
+
+# Discussion
+
+We simulated different non-pharmaceutical interventions on a network of schools in Spartanburg County, South Carolina, to assess their impacts on cases, number of schools with at least one case, and school days lost to quarantine and isolation. According to our model, quarantine on top of isolation (status quo) prevented 2,118 cases (76%) compared with isolation alone. Targeted quarantine led to 246 fewer school days lost than the status quo, but resulted in 13 more cases, while the 14-day quarantine resulted in more cases and more school days lost.
+
+The 14-day quarantine likely caused more cases because the distribution of the latent period sends about a quarter of infected quarantined students (108 students) back to school while they are infected but still asymptomatic, who will then transmit for 4 days during the prodromal period. While we used a single exponential waiting time to model the latent period, other models, such as the CDC Measles Outbreak Simulator, have used a two-stage (Erlang) distribution [11]. As a sensitivity analysis, we implemented this parameterization into the 14-day quarantine model, theorizing it would result in fewer cases from this intervention. This change reduced cases only slightly (877 vs. 900), and the 14-day quarantine still produced more cases and more school days lost than the status quo. Future work could explore what is considered an "acceptable" burden of cases or an optimal ratio of cases to school days lost.
+
+Targeted quarantine has been explored as an outbreak response strategy by Kremer et al., who found that schools with vaccination coverage above 70% may need fewer quarantine restrictions [12]. Our results support this: quarantining only at the 43 schools below 90% coverage performed almost identically to the status quo. This result is likely because most transmission occurred at a single school. Global Academy, with 21% coverage, accounted for 68% of status-quo cases, and together with Westgate Christian School (47% coverage) for 88%, so quarantine at high-coverage schools prevented few cases. 
+
+The two-wave spread in our model is consistent with other work on this outbreak. Chen et al. described a corridor of under-vaccinated schools that sustained transmission [16], and Pandey et al.'s agent-based model found that outbreaks arose only near connected clusters of undervaccination and that reproducing the outbreak required highly localized contact between schools [18]. Their model estimated that the outbreak would have been 138% larger without contact tracing and quarantine [18], while in our model isolation alone produced 316% more cases than the status quo. The larger effect in our model may reflect that quarantine applied to half of all new infections from the first day of the outbreak, and that our model contained spread between schools more effectively than quarantine did in practice (17 schools reached vs. 28 modeled schools with reported exposures).
+
+Several limitations affect the interpretation of our results. Most importantly, we did not model transmission outside of schools. During the outbreak, SC DPH reported exposures at public venues such as restaurants and stores, and multiple cases arose from household and church transmission [31,32]. This additional mixing of susceptibles may explain why the observed outbreak reached more schools than our model. Also, we did not calibrate our model to the outbreak, instead relying on CDC and SC DPH for parameters, and we used the share of students with all required immunizations as a proxy for MMR coverage. Our results thus describe the relative performance of interventions rather than the true size or course of the outbreak.
+
+The gravity method was used to simulate connectedness between schools, which assumes that connection increases with each school's enrollment size and decreases with the straight-line distance between them [14]. Other human movement models may more accurately represent school-pair connections, such as the radiation model [19]. Empirical methods such as commuter surveys and mobile phone data have been shown to better capture fine-scale movement across populations [20,21]. However, with a study population consisting largely of children, these empirical data are difficult to obtain, because young children rarely carry their own phones and their data raise additional privacy concerns. Our conclusions were nonetheless robust to the assumed connectedness: the share of cases prevented by quarantine and the ranking of interventions held for $g$ between 0.8 and 0.95.
+
+Another major limitation of this study is that post-exposure prophylaxis with MMR vaccine was not explored as an intervention. SC DPH deployed mobile vaccination units in the outbreak area, although these had administered only 76 MMR doses by March 2026 [22]. Other states have used vaccination to shorten exclusion from school: Texas guidance allows exposed students who receive a dose of MMR within 72 hours to return to school immediately [23]. Chen et al. argue that quarantine is best used to buy time for vaccination [8]. Adding post-exposure vaccination to our model could demonstrate its effects in addition to NPIs in the context of the Spartanburg County outbreak.
+
+In conclusion, the 21-day quarantine prevented most of the cases that isolation alone would have missed, at a cost of about 8.5 school days per case prevented. Targeting quarantine to low-coverage schools achieved similar control with slightly fewer school days lost, while shortening quarantine to 14 days increased both cases and school days lost.
+
+# References
+
+1. Centers for Disease Control and Prevention. Vaccination coverage and exemptions among kindergartners (SchoolVaxView), 2024--25 school year. https://www.cdc.gov/schoolvaxview/data
+2. Pan American Health Organization. PAHO urges countries to step up efforts to stop measles outbreaks and move towards elimination in the Americas. November 17, 2026. https://www.paho.org/en/news/17-11-2026-paho-urges-countries-step-efforts-stop-measles-outbreaks-and-move-towards
+3. South Carolina Department of Public Health. DPH announces end to measles outbreak in Upstate at 997 cases. April 27, 2026. https://dph.sc.gov/news/dph-announces-end-measles-outbreak-upstate-997-cases
+4. South Carolina Department of Public Health. Health advisory: end of measles outbreak, Upstate South Carolina. April 27, 2026. https://dph.sc.gov/sites/scdph/files/2026-04/10610-DAD-04-27-2026-MEAS.pdf
+5. Centers for Disease Control and Prevention. Interventions to control a measles outbreak. 2025. https://www.cdc.gov/measles/downloads/measles-interventions-outbreaks.pdf
+6. Edwards E. Hundreds of U.S. students quarantined amid measles outbreaks. *NBC News*. October 10, 2025. https://www.nbcnews.com/health/health-news/measles-students-quarantined-south-carolina-minnesota-rcna236844
+7. South Carolina Department of Public Health. SC measles outbreak 2025--2026 overview. Presentation to the SC Senate Medical Affairs Committee; March 4, 2026 (data as of March 2, 2026). https://www.scstatehouse.gov/CommitteeInfo/SenateMedicalAffairsCommittee/VaccineProhibitionforBabies741/SC%20Measles%20Outbreak%202025-2026%20Overview%2003.04.26.pdf
+8. Chen S, Hupert N, Bento AI. Vaccine coverage and quarantine during a school-based measles outbreak, South Carolina, USA, 2025--2026. *Vaccine*. 2026;88:128860. doi:10.1016/j.vaccine.2026.128860
+9. Liu J, Lee M, Gershenson S. The short- and long-run impacts of secondary school absences. *J Public Econ*. 2021;199:104441.
+10. Brooks SK, Webster RK, Smith LE, et al. The psychological impact of quarantine and how to reduce it: rapid review of the evidence. *Lancet*. 2020;395(10227):912--920.
+11. Center for Forecasting and Outbreak Analytics, CDC. Measles Outbreak Simulator. https://www.cdc.gov/cfa-modeling-and-forecasting/measles-outbreak-simulator/index.html
+12. Kremer C, Hammami N, Cornelissen L, Theeten H, Braeye T, Torneri A, et al. Informing quarantine policy for measles control in primary school and daycare settings: insights from a simulation study, Flanders, Belgium. *Euro Surveill*. 2026;31(22):2500763. doi:10.2807/1560-7917.ES.2026.31.22.2500763
+13. Masters NB, Eisenberg MC, Delamater PL, Kay M, Boulton ML, Zelner J. Fine-scale spatial clustering of measles nonvaccination that increases outbreak potential is obscured by aggregated reporting data. *Proc Natl Acad Sci USA*. 2020;117(45):28506--28514.
+14. Xia Y, Bjørnstad ON, Grenfell BT. Measles metapopulation dynamics: a gravity model for epidemiological coupling and dynamics. *Am Nat*. 2004;164(2):267--281.
+15. Chen S, Bento AI. County, district and community-level measles transmission in the United States in 2013--2025. *Nat Med*. 2026;32:3181--3191. doi:10.1038/s41591-026-04561-w
+16. Chen S, Hupert N, Bento AI. Spatial clustering of school susceptibles drives divergent US measles outbreaks. *medRxiv* [preprint]. 2026. doi:10.64898/2026.02.25.26347103
+17. Miller PB, Routledge I, Pollock ED, et al. Use of nowcasting to estimate real-time transmission trends during a measles outbreak --- South Carolina, October 2025--March 2026. *MMWR Morb Mortal Wkly Rep*. 2026;75(33):516--521. doi:10.15585/mmwr.mm7533a1
+18. Pandey A, Bleichrodt AM, Serman EA, Tanim SH, Bento AI, Rennert L. Spatial clustering of undervaccination amplifies local measles transmission but limits geographic spread: South Carolina, 2025--2026. *medRxiv* [preprint]. 2026. doi:10.64898/2026.09.21.26363346
+19. Simini F, González MC, Maritan A, Barabási AL. A universal model for mobility and migration patterns. *Nature*. 2012;484:96--100.
+20. Truscott J, Ferguson NM. Evaluating the adequacy of gravity models as a description of human mobility for epidemic modelling. *PLoS Comput Biol*. 2012;8(10):e1002699.
+21. Wesolowski A, Buckee CO, Engø-Monsen K, Metcalf CJE. Connecting mobility to infectious diseases: the promise and limits of mobile phone data. *J Infect Dis*. 2016;214(suppl 4):S414--S420.
+22. South Carolina Public Radio. DPH says strong increase in state February MMR vaccinations; just 76 visit mobile units since outbreak began. March 5, 2026. https://www.southcarolinapublicradio.org/sc-news/2026-03-05/dph-says-strong-increase-in-state-february-mmr-vaccinations-just-76-visit-mobile-units-since-outbreak-began
+23. Texas Department of State Health Services. School guidance: measles. https://www.dshs.texas.gov/sites/default/files/Admin-Meales/doc/school-guidance-measles.pdf
+24. South Carolina Department of Public Health. 45-Day Report of Schools with Required Immunization Certification, 2025--2026 school year. Updated March 10, 2026. https://dph.sc.gov/sites/scdph/files/2026-03/45_Day_Report_25-26_20260310.pdf
+25. National Center for Education Statistics. Common Core of Data (CCD). https://nces.ed.gov/ccd/
+26. US Census Bureau. Census Geocoder. https://geocoding.geo.census.gov/
+27. Centers for Disease Control and Prevention. Clinical overview of measles. https://www.cdc.gov/measles/hcp/clinical-overview/index.html
+28. South Carolina Department of Public Health. Tuesday measles update: DPH increases measles case count to 16 total in 2025, 12 related to Upstate outbreak. October 14, 2025. https://dph.sc.gov/news/tuesday-measles-update-dph-increases-measles-case-count-16-total-2025-12-related-upstate
+29. Guerra FM, Bolotin S, Lim G, et al. The basic reproduction number (R0) of measles: a systematic review. *Lancet Infect Dis*. 2017;17(12):e420--e428.
+30. Lessler J, Reich NG, Brookmeyer R, Perl TM, Nelson KE, Cummings DAT. Incubation periods of acute respiratory viral infections: a systematic review. *Lancet Infect Dis*. 2009;9(5):291--300.
+31. South Carolina Department of Public Health. Tuesday measles update: DPH reports 27 new measles cases in Upstate, bringing outbreak total to 111, additional school exposures. December 9, 2025. https://dph.sc.gov/news/tuesday-measles-update-dph-reports-27-new-measles-cases-upstate-bringing-outbreak-total-111
+32. South Carolina Department of Public Health. DPH measles investigation identifies public exposures at three locations. January 3, 2026. https://dph.sc.gov/news/dph-measles-investigation-identifies-public-exposures-three-locations
+
+# Figures
+
+```{r fig1, fig.cap = "Figure 1. Observed outbreak: new cases per day and people in quarantine and isolation, from SC DPH press releases."}
+knitr::include_graphics("figures/fig_cases_quarantine.png")
+```
+
+```{r fig2, fig.cap = "Figure 2. Model diagram for one school. Students move from susceptible ($S$) to latent ($E$), infectious before the rash ($I_1$), infectious with a rash ($I_2$) and recovered ($R$). With isolation, students with a rash are isolated ($I_s$) at rate $\\phi$. With quarantine, a share $q$ of new infections occurs in students already in quarantine, who pass through the latent ($Q_1$) and prodromal ($Q_2$) stages at home and are isolated when the rash appears. Green compartments do not transmit. The dashed arrow applies only to the 14-day quarantine: quarantined students who are still latent on day 14 return to school ($E$). The no-intervention scenario uses only the top row, and isolation only adds $I_s$. Schools are linked through the force of infection, $\\lambda_i$ (Methods)."}
+knitr::include_graphics("figures/fig_model_diagram.png")
+```
+
+```{r fig3, fig.cap = "Figure 3. Gravity network of the 93 Spartanburg County schools: each school's three strongest links, enrollment, share unvaccinated and DPH-reported exposures."}
+knitr::include_graphics("figures/fig_gravity_network.png")
+```
+
+```{r fig4, fig.cap = "Figure 4. Cumulative cases by scenario (g = 0.9)."}
+knitr::include_graphics("figures/fig_cumulative_cases.png")
+```
+
+```{r fig5, fig.cap = "Figure 5. New infections per day at the two seed schools and the other 91 schools, by scenario (g = 0.9)."}
+knitr::include_graphics("figures/fig_cases_by_school.png")
+```
+
+\newpage
+
+# Supplementary Methods
+
+## S1. Model equations
+
+For school $i$:
+
+$$
+\begin{aligned}
+\frac{dS_i}{dt} &= -\lambda_i S_i \\
+\frac{dE_i}{dt} &= (1 - q_i)\lambda_i S_i - \sigma E_i + r_i(t) \\
+\frac{dI_{1i}}{dt} &= \sigma E_i - \theta I_{1i} \\
+\frac{dI_{2i}}{dt} &= \theta I_{1i} - (\phi + \gamma) I_{2i} \\
+\frac{dQ_{1i}}{dt} &= q_i \lambda_i S_i - \sigma Q_{1i} - r_i(t) \\
+\frac{dQ_{2i}}{dt} &= \sigma Q_{1i} - \theta Q_{2i} \\
+\frac{dI_{s,i}}{dt} &= \phi I_{2i} + \theta Q_{2i} - \gamma I_{s,i} \\
+\frac{dR_i}{dt} &= \gamma \left( I_{2i} + I_{s,i} \right)
+\end{aligned}
+$$
+
+
+## S2. Release in the 14-day quarantine
+
+The students released on day $t$ are those who entered quarantine on day $t - D_q$ and are still latent:
+
+$$
+r_i(t) = P(\text{latent} > D_q) \cdot q_i \, \lambda_i(t - D_q) \, S_i(t - D_q), \qquad t \geq D_q, \; D_q = 14.
+$$
+
+With an exponential latent period, $P(\text{latent} > D_q) = e^{-\sigma D_q} = e^{-1.4} \approx 25\%$. In the latent-period sensitivity analysis, $E$ and $Q_1$ are split into $n$ sequential stages, each left at rate $n\sigma$, so that the mean stays $1/\sigma$. The share still latent on day $D_q$ is then the probability that fewer than $n$ stages are completed, which is Poisson with mean $n \sigma D_q$. We implemented the lag with odin2's delay function.
+
+## S3. Effective reproduction number at the start of the outbreak
+
+The effective reproduction number at the start of the outbreak is the dominant eigenvalue of the next-generation matrix
+
+$$
+K_{jk} = \beta \cdot D_k \cdot p_{jk} \cdot (1 - \text{cov}_j),
+$$
+
+where $D_k = (1 - q_k)\left[1/\theta + 1/(\phi + \gamma)\right]$ is the expected time a case in school $k$ spends infectious at school, and $p_{jk}$ is the share of school-$k$ students' contacts that are with school $j$ ($p_{kk} = g$; $p_{jk} = (1 - g) w_{kj}$).
+
+## S4. Latent-period sensitivity
+
+**Table S1. Latent-period sensitivity**
+
+| Latent period shape | Mean (days) | Share released on day 14 | Status quo: cases / school days | 14-day: cases / school days |
+|---|---|---|---|---|
+| Exponential (main) | 10 | 25% | 671 / 26,892 | 900 / 29,076 |
+| Exponential | 12 | 31% | 667 / 27,388 | 934 / 31,218 |
+| 2 stages | 10 | 23% | 670 / 26,856 | 877 / 28,606 |
+| 2 stages | 12 | 32% | 666 / 27,346 | 952 / 32,498 |
+| 10 stages (nearly fixed) | 10 | 11% | 669 / 26,820 | 739 / 23,485 |
+| 10 stages (nearly fixed) | 12 | 27% | 665 / 27,303 | 885 / 30,527 |
